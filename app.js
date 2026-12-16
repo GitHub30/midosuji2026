@@ -389,6 +389,14 @@ async function start(i, car = false, boarding = false, task = -1) {
       );
     }
     playing = true;
+    crumb("start area " + i + " " + prefs.quality + (car ? " car" : " walk"));
+    if (!renderer)
+      try {
+        const g = $("world").getContext("webgl2"),
+          x = g.getExtension("WEBGL_debug_renderer_info");
+        renderer = x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : "?";
+        report("session", {}, false);
+      } catch {}
     $("game").hidden = false;
     $("home").hidden = true;
     index = i;
@@ -416,7 +424,10 @@ async function start(i, car = false, boarding = false, task = -1) {
       "error",
       "散策を開始できません",
       "3D VIEW",
-      '<p>WebGL 2を有効にしたブラウザで、ネットワーク接続を確認してお試しください。</p><button class="outline wide" data-do="toViews">御堂筋の風景を見る</button>',
+      (/WebGL2 required/.test(e?.message)
+        ? "<p>ブラウザが3D表示を一時的に止めています。このタブを閉じて開き直すか、ブラウザを再起動してからお試しください。</p>"
+        : "<p>WebGL 2を有効にしたブラウザで、ネットワーク接続を確認してお試しください。</p>") +
+        '<button class="outline wide" data-do="toViews">御堂筋の風景を見る</button>',
     );
   } finally {
     $("loading").hidden = true;
@@ -1446,7 +1457,13 @@ function drawMap(canvas, d, areas, idx, pos) {
 // diagnosed. They carry device and renderer details, never personal data.
 let reports = 0,
   frames = 0,
-  fps = 0;
+  fps = 0,
+  renderer = "";
+const trail = [];
+const crumb = (what) => {
+  trail.push(Math.round((Date.now() - began) / 100) / 10 + "s " + what);
+  if (trail.length > 25) trail.shift();
+};
 const began = Date.now();
 function gpuInfo() {
   try {
@@ -1489,6 +1506,8 @@ function report(kind, detail = {}, gpu = true) {
         : undefined,
       online: navigator.onLine,
       ua: navigator.userAgent,
+      renderer,
+      trail,
       gpu: gpu ? gpuInfo() : undefined,
     });
     fetch("https://midosuji-errors.6j.workers.dev/e", {
@@ -1512,14 +1531,26 @@ addEventListener("unhandledrejection", (e) =>
     stack: String(e.reason?.stack ?? "").slice(0, 1500),
   }),
 );
-$("world").addEventListener("webglcontextlost", () => {
+$("world").addEventListener("webglcontextlost", (e) => {
+  crumb("context lost " + (e.statusMessage || ""));
   // Creating a probe context here could itself fail, so skip the GPU probe.
   report("context-lost", {}, false);
-  if (prefs.adapt && /high|ultra/.test(prefs.quality)) {
+  // Step down even when the player picked the quality: it did not survive.
+  if (/high|ultra/.test(prefs.quality)) {
     prefs.quality = prefs.quality === "ultra" ? "high" : "auto";
     save("prefs", prefs);
+    save("note", "描画が中断されたため、画質を1段階下げました");
   }
 });
+$("world").addEventListener("webglcontextrestored", () => crumb("context restored"));
+addEventListener("resize", () => crumb("resize " + innerWidth + "x" + innerHeight));
+document.addEventListener("fullscreenchange", () => crumb("fullscreen " + !!document.fullscreenElement));
+document.addEventListener("visibilitychange", () => crumb(document.hidden ? "hidden" : "visible"));
+const note = saved("note", "");
+if (note) {
+  save("note", "");
+  setTimeout(() => toast(note), 1200);
+}
 // A session that was playing and never reached a clean exit most likely had
 // its tab killed. Report it on the next visit and step the quality down.
 const last = saved("run", null);

@@ -288,6 +288,7 @@ export async function create(
     stickReset();
   }
   function pause(on) {
+    if (lost) on = true;
     halt = on;
     // Menus need the cursor back.
     if (on && document.pointerLockElement === canvas) document.exitPointerLock();
@@ -566,6 +567,7 @@ export async function create(
     c.fillText("N", 170, 34);
   }
   function render(full = false) {
+    if (lost) return;
     let w = innerWidth,
       h = innerHeight,
       high = prefs.quality === "ultra",
@@ -823,10 +825,21 @@ export async function create(
     if (halt) return;
     raf = requestAnimationFrame(frame);
   }
-  canvas.addEventListener("webglcontextlost", () => {
+  // The browser can take the WebGL context away (GPU reset, memory pressure).
+  // Ask for it back and reload once it returns; reloading earlier fails
+  // because the browser refuses new contexts until then.
+  let lost = false;
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    lost = true;
     pause(true);
-    toast("描画が中断されました。ページを再読み込みしてください。");
+    toast("描画が中断されました。復旧を待っています…");
+    setTimeout(() => {
+      if (lost)
+        toast("復旧しない場合は、このタブを閉じて開き直してください。");
+    }, 12000);
   });
+  canvas.addEventListener("webglcontextrestored", () => location.reload());
   return {
     spawn,
     axis,
