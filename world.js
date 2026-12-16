@@ -233,6 +233,7 @@ export async function create(
       return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "";
     })(),
   );
+  const phone = matchMedia("(pointer:coarse) and (hover:none)").matches;
   function refresh() {
     light =
       prefs.quality === "low" ||
@@ -582,6 +583,8 @@ export async function create(
         : light
           ? 810000
           : 2250000;
+    // Phone GPUs lost the WebGL context at the full budget; draw fewer pixels.
+    if (phone && !full) pixelBudget = high ? 1700000 : light ? 810000 : 1250000;
     let factor = full
       ? Math.min(
           Math.sqrt(pixelBudget / (w * h)),
@@ -599,7 +602,7 @@ export async function create(
     gpu.resize(
       Math.max(2, Math.round(w * factor)),
       Math.max(2, Math.round(h * factor)),
-      cheap ? 0.36 : full || high ? 0.72 : 0.52,
+      cheap ? 0.36 : full || (high && !phone) ? 0.72 : 0.52,
     );
     if (transition && !transition.brake) {
       const at = sample(car, transition);

@@ -1497,6 +1497,7 @@ function report(kind, detail = {}, gpu = true) {
       fps,
       seconds: Math.round((Date.now() - began) / 1000),
       view: [innerWidth, innerHeight, devicePixelRatio],
+      canvas: [$("world").width, $("world").height],
       screen: [screen.width, screen.height],
       fullscreen: !!document.fullscreenElement,
       memory: navigator.deviceMemory,
@@ -1581,6 +1582,7 @@ setInterval(() => {
       driving,
       fps,
       view: [innerWidth, innerHeight, devicePixelRatio],
+      canvas: [$("world").width, $("world").height],
     });
 }, 3000);
 const rest = () => save("run", null);
