@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>制作データの開き方 | 御堂筋イルミネーション</title>
+  <style>
+    body {
+      margin: 5vw auto;
+      padding: 1.4rem;
+      max-width: 44rem;
+      background: #090d19;
+      color: #eef3ff;
+      font: 16px/2 sans-serif;
+    }
+    h1,
+    a {
+      color: #ffe4af;
+    }
+    img {
+      width: 100%;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <main>
+    <a href="./">ゲームへ戻る</a>
+    <h1>制作データの開き方</h1>
+    <img
+      src="assets/fleet-v8.webp"
+      alt="Blenderに収録した消防車、救急車とパトカー"
+    />
+    <p>
+      このページは展開済みの制作データに含まれています。緊急車両3台は
+      <code>fleet-blender/Osaka-Response.blend</code>、V8の専用車と3人の人物は
+      <code>showroom/Midosuji-Showroom.blend</code>、V8の心斎橋の街角は
+      <code>blender/Midosuji-Shinsaibashi.blend</code> を開いてください。
+    </p>
+    <p>
+      緊急車両を開くと、3台ともドアが開いています。タイムラインを1フレーム目に戻し、スペースキーで再生すると開閉を確認できます。人の歩行や乗降はゲームで動きます。
+    </p>
+    <p>
+      オフライン版を作るには、展開先で
+      <code>node portable/build.cjs</code>
+      を実行してください。詳しい操作方法はREADME.mdにあります。
+    </p>
+    <a href="quality.html">実写とゲームを比較する</a>
+  </main>
+</html>

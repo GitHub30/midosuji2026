@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080c17" />
+    <meta
+      name="description"
+      content="御堂筋イルミネーションの心斎橋。提供映像と3D散策ゲームの新旧画面を見比べ、街路樹、人物、舗装や光の設計を確認できます。"
+    />
+    <title>心斎橋の夜景を見比べる ｜ 御堂筋イルミネーション</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: Mido;
+        src: url(assets/mincho.woff) format("woff");
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: #080c17;
+        color: #e8e9ee;
+        color-scheme: dark;
+        font:
+          16px/1.9 "Hiragino Kaku Gothic ProN",
+          "Yu Gothic",
+          "Noto Sans CJK JP",
+          sans-serif;
+      }
+      body {
+        margin: 0 auto;
+        padding: 0 5vw;
+        max-width: 1550px;
+      }
+      a {
+        color: #ffdc9f;
+        text-underline-offset: 5px;
+      }
+      a:hover {
+        color: white;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #fcd694;
+        outline-offset: 5px;
+      }
+      header,
+      nav,
+      .row,
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid #343544;
+      }
+      header div {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      header a {
+        text-decoration: none;
+        font-size: 14px;
+        border: 1px solid #786a54;
+        padding: 6px 17px;
+        border-radius: 50px;
+      }
+      strong,
+      .cap {
+        color: #ebcb92;
+        letter-spacing: 0.21em;
+        font:
+          normal 13px/1.5 Georgia,
+          serif;
+      }
+      strong {
+        letter-spacing: 0.22em;
+      }
+      h1,
+      h2 {
+        font:
+          400 clamp(24px, 3vw, 40px)/1.45 Mido,
+          "Yu Mincho",
+          serif;
+        letter-spacing: 0.085em;
+        margin: 0.3em 0;
+      }
+      h2 {
+        font-size: clamp(22px, 2.45vw, 34px);
+      }
+      nav {
+        margin: 32px 0 22px;
+        align-items: end;
+      }
+      .controls {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 30px;
+        background: #181e2c;
+      }
+      button {
+        background: none;
+        border: none;
+        color: #e1e6f3;
+        min-height: 42px;
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 6px 20px;
+        border-radius: 22px;
+      }
+      button[aria-pressed="true"] {
+        color: #1b1920;
+        background: #ffe0a8;
+      }
+      figure {
+        margin: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 5px;
+      }
+      #stage img {
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        background: #121723;
+      }
+      .row,
+      figcaption {
+        font-size: 14px;
+        color: #bfc5d3;
+        margin: 14px 0;
+      }
+      .row a {
+        flex-shrink: 0;
+      }
+      section {
+        margin: 60px 0 0;
+        border-top: 1px solid #343544;
+        padding-top: 37px;
+      }
+      section p {
+        color: #c7cbd5;
+        margin: 0.7em 0 1.4em;
+        max-width: 58em;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+      .pair img {
+        aspect-ratio: 16/9;
+        object-fit: cover;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      td,
+      th {
+        text-align: left;
+        font-weight: 400;
+        padding: 13px 14px 13px 0;
+        border-bottom: 1px solid #303541;
+      }
+      th {
+        color: #f8d49e;
+        font-size: 14px;
+      }
+      td:nth-child(2) {
+        font-variant-numeric: tabular-nums;
+        color: #ffe1ae;
+      }
+      footer {
+        padding: 38px 0 65px;
+        color: #b8bfcd;
+        font-size: 13px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 870px) {
+        nav {
+          display: block;
+          margin: 23px 0 16px;
+        }
+        .controls {
+          margin-top: 16px;
+          width: fit-content;
+        }
+        .pair {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        header div {
+          gap: 8px;
+        }
+        strong {
+          font-size: 11px;
+        }
+        header a {
+          font-size: 13px;
+          padding: 6px 13px;
+        }
+        .row {
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+        button {
+          font-size: 13px;
+          padding: 6px 14px;
+        }
+        p,
+        td,
+        th {
+          font-size: 14px;
+        }
+        td {
+          padding: 11px 6px 11px 0;
+        }
+        td:nth-child(1) {
+          width: 25%;
+        }
+        td:nth-child(2) {
+          width: 31%;
+        }
+        section {
+          margin-top: 32px;
+          padding-top: 26px;
+        }
+      }
+      @media (max-width: 450px) {
+        .controls {
+          width: 100%;
+          justify-content: space-between;
+          gap: 0;
+        }
+        button {
+          flex-grow: 1;
+          padding: 6px 3px;
+          font-size: clamp(12px, 3.5vw, 14px);
+          white-space: nowrap;
+        }
+        nav .cap {
+          font-size: 11px;
+          letter-spacing: 0.12em;
+        }
+      }
+      .wipe {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16/9;
+        border-radius: 6px;
+      }
+      .wipe img,
+      .wipe input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+      .wipe img:nth-child(2) {
+        clip-path: inset(0 calc(100% - var(--ratio)) 0 0);
+      }
+      .wipe i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--ratio);
+        background: #fff;
+        width: 2px;
+      }
+      .wipe i:after {
+        content: "↔";
+        color: #ffebcc;
+        font: 22px sans-serif;
+        border: 1px solid #fff6e2;
+        border-radius: 50%;
+        background: #071223bd;
+        position: absolute;
+        inset: 50% auto auto 0;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-items: center;
+        width: 41px;
+        height: 41px;
+      }
+      .wipe span {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 4px 9px;
+        color: white;
+        background: #060915cc;
+        letter-spacing: 0.14em;
+        font-size: 11px;
+        border-radius: 3px;
+      }
+      .wipe span + span {
+        left: auto;
+        right: 12px;
+      }
+      .wipe input {
+        opacity: 0;
+        cursor: ew-resize;
+      }
+      .wipe:focus-within {
+        outline: 3px solid #ffdc9f;
+      }
+      @media (max-width: 620px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        .pair figcaption {
+          margin: 10px 0;
+        }
+        section {
+          scroll-margin-top: 8px;
+        }
+      }
+
+      .action {
+        width: 100%;
+        display: block;
+        height: auto;
+        aspect-ratio: 16/9;
+        background: #040813;
+        border-radius: 5px;
+      }
+      .poses {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(5px, 1.55vw, 22px);
+      }
+      .subnav {
+        display: flex;
+        gap: 10px 24px;
+        flex-wrap: wrap;
+        margin: 0 0 1.4rem;
+        font-size: 14px;
+      }
+      kbd {
+        font: inherit;
+        font-size: 0.875em;
+        padding: 0.08em 0.45em;
+        border: 1px solid #554e40;
+        color: #fcd694;
+        background: #171821;
+        border-radius: 5px;
+      }
+      #motion .row {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 620px) {
+        .poses figcaption {
+          font-size: 12px;
+          line-height: 1.45;
+        }
+        .subnav {
+          column-gap: 13px;
+          font-size: 13px;
+        }
+      }
+      .comparison {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0 0 15px;
+        font-size: 14px;
+        color: #fae4bc;
+      }
+      select {
+        font: inherit;
+        background: #141825;
+        color: #fff;
+        border: 1px solid #596078;
+        border-radius: 5px;
+        padding: 9px 12px;
+      }
+      #gallery .pair a {
+        display: block;
+        overflow: hidden;
+        border-radius: 6px;
+      }
+      #gallery img {
+        transition: transform 0.3s ease-out;
+      }
+      #gallery a:hover img,
+      #gallery a:focus-visible img {
+        transform: scale(1.035);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #gallery img {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <img src="assets/mark.svg" width="34" height="34" alt="" /><strong
+          >OSAKA　/　V8</strong
+        >
+      </div>
+      <a href="./">プレイする　→</a>
+    </header>
+    <main>
+      <nav aria-label="比較する画面">
+        <div>
+          <div class="cap">御堂筋イルミネーション　 /　 SHINSAIBASHI</div>
+          <h1>心斎橋の光を見比べる</h1>
+        </div>
+        <div class="controls">
+          <button type="button" aria-pressed="true">ゲーム内</button
+          ><button type="button" aria-pressed="false">Blender</button
+          ><button type="button" aria-pressed="false">前版</button
+          ><button type="button" aria-pressed="false">提供映像</button>
+        </div>
+      </nav>
+      <div class="subnav">
+        <a href="#jobs">夜のミッション</a><a href="#gallery">夜景の写真</a
+        ><a href="#compare">新旧を重ねる</a><a href="#motion">乗降の動画</a
+        ><a href="#players">人物の動き</a><a href="#drive">車両の外観</a
+        ><a href="#impact">衝突の動画</a>
+      </div>
+      <figure id="stage">
+        <a href="assets/midosuji-v8.webp"
+          ><img
+            src="assets/midosuji-v8.webp"
+            width="3840"
+            height="2160"
+            alt="心斎橋の歩道から見たライトアップされたイチョウと街路灯"
+        /></a>
+        <figcaption class="row">
+          <span aria-live="polite"
+            >最高画質で撮影したゲーム内写真です。心斎橋の出発地点から南を向いています。</span
+          ><a href="assets/midosuji-v8.webp">原寸で開く ↗</a>
+        </figcaption>
+      </figure>
+      <section id="jobs">
+        <div class="cap">V8　/　NIGHT DRIVE</div>
+        <h2>4台の車で夜の御堂筋へ</h2>
+        <p>
+          タイトルの「夜のミッション」か、プレイ中の
+          <kbd>J</kbd>
+          から出発できます。金色のゲートは通過し、緑の停止地点ではブレーキを長押し。完了すると専用クーペで選べる色が増えます。残り時間を押すと一時停止や再挑戦ができます。
+        </p>
+        <div class="pair">
+          <figure>
+            <a href="assets/task-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/task-v8.webp"
+                alt="クーペの後方から見る心斎橋の路面とタイマー"
+            /></a>
+            <figcaption>光のリレー　／　心斎橋から道頓堀橋へ</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/convoy-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/convoy-v8.webp"
+                alt="本町の車道で先導車を追うパトカー"
+            /></a>
+            <figcaption>先導車を追って　／　本町</figcaption>
+          </figure>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>依頼</th>
+              <th>車両と報酬色</th>
+              <th>クリア条件</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>光のリレー</td>
+              <td>クーペ・氷河</td>
+              <td>60秒以内に清水町、八幡町、道頓堀橋の3地点を通過</td>
+            </tr>
+            <tr>
+              <td>雨の引き継ぎ</td>
+              <td>救急車・白銀</td>
+              <td>65秒以内に淀屋橋を通過後、北浜3で2秒停車。損傷50％未満</td>
+            </tr>
+            <tr>
+              <td>先導車を追って</td>
+              <td>パトカー・翡翠</td>
+              <td>55秒以内に先導車の後方6〜40mを合計6秒走行</td>
+            </tr>
+            <tr>
+              <td>点灯前の巡回</td>
+              <td>消防車・紫苑</td>
+              <td>85秒以内に梅田新道と梅新南で各1秒停車</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <a href="./">ゲームを開く</a>　／　<a href="assets/response-v8.webp"
+            >スマホ幅での救急車の運転画面</a
+          >
+        </p>
+        <h2>雨の夜、運転席から</h2>
+        <p>
+          設定から天候を晴れ、小雨、雨、移り雨に変更できます。雨の日は
+          <kbd>F</kbd>
+          か目のボタンで運転席の視点にすると、ガラスの水滴がワイパーでぬぐわれます。動きを減らす設定では静止表示です。ラジオは設定か
+          <kbd>N</kbd> で選べます。
+        </p>
+        <div class="pair">
+          <figure>
+            <a href="assets/glass-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/glass-v8.webp"
+                alt="雨の道を走る車のフロントガラスを拭くワイパー"
+            /></a>
+            <figcaption>運転席　／　ワイパーと水滴</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/showers-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/showers-v8.webp"
+                alt="雨粒と濡れた歩道に反射する光"
+            /></a>
+            <figcaption>心斎橋　／　路面の反射</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section id="gallery">
+        <div class="cap">V8　/　NIGHT WALK</div>
+        <h2>並木の下から車道まで</h2>
+        <p>
+          中之島、淀屋橋、本町、心斎橋でカメラの高さや角度を変えて撮ったゲーム内の夜景です。写真を選ぶと原寸で開きます。
+        </p>
+        <div class="pair">
+          <figure>
+            <a href="assets/arch-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/arch-v8.webp"
+                alt="金色の並木と白い光のアーチをくぐる歩行者"
+            /></a>
+            <figcaption>中之島　／　光のアーチ</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/road-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/road-v8.webp"
+                alt="ヘッドライトと路面に映る並木の光"
+            /></a>
+            <figcaption>心斎橋　／　車道の目線</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/leaf-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/leaf-v8.webp"
+                alt="幹と枝の間から見上げたビルと夜空"
+            /></a>
+            <figcaption>心斎橋　／　頭上の電飾</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/shop-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/shop-v8.webp"
+                alt="ひさしの照明とショーウインドー"
+            /></a>
+            <figcaption>心斎橋　／　ホテルの軒先</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/gold-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/gold-v8.webp"
+                alt="金色に光るイチョウ並木"
+            /></a>
+            <figcaption>淀屋橋　／　シャンパンゴールド</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/trees-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/trees-v8.webp"
+                alt="さまざまな色の電飾をまとった街路樹"
+            /></a>
+            <figcaption>本町　／　並木の色彩</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/dusk-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/dusk-v8.webp"
+                alt="側道から見た消防車と青白いコーン、路面に伸びる桃色の光"
+            /></a>
+            <figcaption>心斎橋　／　植え込みの光</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/shop2-v8.webp"
+              ><img
+                loading="lazy"
+                width="1600"
+                height="900"
+                src="assets/shop2-v8.webp"
+                alt="照明の下に並ぶマネキンと窓枠"
+            /></a>
+            <figcaption>心斎橋　／　ショーウインドー</figcaption>
+          </figure>
+        </div>
+        <p>
+          提供映像の市役所前の場面と<a
+            href="https://www.fashion-press.net/img/news/138882/jSw.jpg"
+            >アーチの写真</a
+          >から、金属の枠や上部の曲線を作りました。<a
+            href="https://www.fashion-press.net/img/news/138882/0bg.jpg"
+            >金色の並木</a
+          >や<a
+            href="https://hikari-kyoen.com/wp-content/themes/kyoen2026/images/kv-midosuji.jpg"
+            >大阪・光の饗宴の夜景</a
+          >も参照し、光を受けた葉や樹皮、路面の明暗を調整しています。写真の撮影年や角度には違いがあります。
+        </p>
+      </section>
+      <section id="motion">
+        <div class="cap">01　/　IN MOTION</div>
+        <h2>ドアを開けて運転席へ</h2>
+        <p>
+          低いセダンでは上体をかがめてから腰を落とし、背の高い消防車ではステップに体重を預けます。2本ともV6のゲーム内で撮影した無音映像です。V8でも同じ乗降動作を使っています。
+        </p>
+        <div class="pair">
+          <figure>
+            <video
+              class="action"
+              src="assets/patrol-v6.mp4"
+              poster="assets/patrol-still6.webp"
+              controls
+              playsinline
+              muted
+              preload="none"
+              width="800"
+              height="450"
+              aria-label="紅葉がクラウンパトカーに乗る"
+            ></video>
+            <figcaption class="row">
+              <span>紅葉がクラウンパトカーに乗る</span
+              ><a href="assets/patrol-v6.mp4">動画を開く ↗</a>
+            </figcaption>
+          </figure>
+          <figure>
+            <video
+              class="action"
+              src="assets/fire-v6.mp4"
+              poster="assets/fire-still6.webp"
+              controls
+              playsinline
+              muted
+              preload="none"
+              width="800"
+              height="450"
+              aria-label="雪乃が消防車から降りる"
+            ></video>
+            <figcaption class="row">
+              <span>雪乃が消防車から降りる</span
+              ><a href="assets/fire-v6.mp4">動画を開く ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          乗降は
+          <kbd>E</kbd>
+          または画面の「乗車」「降車」で始まります。歩道から車を呼んだ場合は運転席まで歩きます。走行中に降車するときは、車が止まってからドアが開きます。<kbd
+            >Enter</kbd
+          >
+          または「スキップ」で動作を省略できます。
+        </p>
+        <p>
+          <a
+            href="https://image-automesseweb.com/wp-content/uploads/2022/08/00_AMW_220801_noriori_04-1200x800.jpg"
+            >乗降時の足元</a
+          >や<a
+            href="https://image-automesseweb.com/wp-content/uploads/2020/05/IMG_1020.jpg"
+            >座席とドアの写真</a
+          >を参考に、車種ごとに腰の高さ、足を入れる順番と取っ手の位置を調整しました。手や衣服の接触は簡略化しており、一部の姿勢では車体と重なる場合があります。
+        </p>
+        <div class="subnav">
+          <a href="./">ゲームで試す　→</a
+          ><a href="download.html">Blenderでドアの動きを見る　→</a>
+        </div>
+      </section>
+      <section id="drive">
+        <div class="cap">02　/　OSAKA NIGHT DRIVE</div>
+        <h2>御堂筋を走る4台</h2>
+        <p>
+          「車両を選んで運転」から選べる4台です。V8では車内の計器や窓の奥行きを表現し、運転席のキー、パドルや白いステッチなどを作り込みました。ドアを閉じた状態では窓の曲面に車内の形を描いています。画像を押すと、ゲームの描画エンジンで撮影した原寸画像が開きます。走行中は
+          G で車両を選び、L で赤色灯を切り替えられます。
+        </p>
+        <div class="pair">
+          <figure>
+            <a href="assets/full8-patrol.webp"
+              ><img
+                src="assets/fleet8-patrol.webp"
+                loading="lazy"
+                width="840"
+                height="473"
+                alt="御堂筋の車道で斜め前から見た大阪府警察　／　クラウンパトカー"
+            /></a>
+            <figcaption>大阪府警察　／　クラウンパトカー</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/full8-fire.webp"
+              ><img
+                src="assets/fleet8-fire.webp"
+                loading="lazy"
+                width="840"
+                height="473"
+                alt="御堂筋の車道で斜め前から見た大阪市消防局　／　ポンプ消防車"
+            /></a>
+            <figcaption>大阪市消防局　／　ポンプ消防車</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/full8-ambulance.webp"
+              ><img
+                src="assets/fleet8-ambulance.webp"
+                loading="lazy"
+                width="840"
+                height="473"
+                alt="御堂筋の車道で斜め前から見た大阪市消防局　／　高規格救急車"
+            /></a>
+            <figcaption>大阪市消防局　／　高規格救急車</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/full8-ride.webp"
+              ><img
+                src="assets/fleet8-ride.webp"
+                loading="lazy"
+                width="840"
+                height="473"
+                alt="御堂筋の車道で斜め前から見たグランドツアラー　／　スポーツクーペ"
+            /></a>
+            <figcaption>グランドツアラー　／　スポーツクーペ</figcaption>
+          </figure>
+        </div>
+        <p>
+          消防車は<a
+            href="https://fire-rescue-ems.net/osaka/osakacity/CIMG6847.jpg"
+            >大阪市の車両写真</a
+          >と<a href="https://jrescue.net/fire_engine/osaka-pomp-h29/"
+            >ポンプ車の装備写真</a
+          >でホースと資機材の配置を確認しました。<a
+            href="https://img-cdn.jg.jugem.jp/0b8/3930813/20220114_3208960.jpg"
+            >救急車</a
+          >は銀色の帯と上部の赤い灯具、<a
+            href="https://cdn.snsimg.carview.co.jp/minkara/userstorage/000/033/599/560/f1ab0349e9.jpg"
+            >パトカー</a
+          >は白黒の塗り分けとドアの表記を参考にしています。寸法は推定で、番号や一部の装備は架空です。
+        </p>
+        <figure>
+          <a href="assets/fleet-v8.webp"
+            ><img
+              src="assets/fleet-v8.webp"
+              width="1600"
+              height="800"
+              loading="lazy"
+              alt="濃紺のスタジオで消防車、救急車、パトカーを並べたレンダリング"
+          /></a>
+          <figcaption>
+            Blender Cycles　／　3台の運転席ドアを開いた状態　<a
+              href="download.html"
+              >制作データを開く ↗</a
+            >
+          </figcaption>
+        </figure>
+        <h2 id="impact">衝突から着地まで</h2>
+        <p>
+          接触する位置と相対速度で、車の向きや跳ね上がり方が変わります。歩行者も強い接触を受けると腕と脚を動かしながら宙に浮き、地面で弾んだ後に立ち上がります。ゲーム用の演出です。
+        </p>
+        <div class="pair">
+          <figure>
+            <video
+              src="assets/impact5.mp4"
+              poster="assets/impact5.webp"
+              muted
+              playsinline
+              controls
+              preload="metadata"
+              style="
+                width: 100%;
+                aspect-ratio: 16/9;
+                border-radius: 5px;
+                display: block;
+              "
+              aria-label="消防車と乗用車の衝突を横から撮影した無音のスロー映像"
+            ></video>
+            <figcaption>
+              V5の物理演算　／　別カメラで撮影したスロー映像　<a
+                href="assets/impact5.mp4"
+                >動画を開く ↗</a
+              >
+            </figcaption>
+          </figure>
+          <figure>
+            <a href="assets/drive-v5.webp"
+              ><img
+                src="assets/drive-v5.webp"
+                alt="イルミネーションの中で走行する車と速度・損傷表示"
+                loading="lazy"
+            /></a>
+            <figcaption>
+              V5の運転画面　／　御堂筋大丸前までの距離、速度、損傷率
+            </figcaption>
+          </figure>
+        </div>
+        <p>
+          急旋回や急制動でタイヤ痕と煙が残り、衝突すると接触箇所の車体が変形します。損傷が100％に達すると走行不能になるので、T
+          または「復旧」で車線に戻ってください。
+        </p>
+      </section>
+      <section id="players">
+        <div class="cap">03　/　CHARACTERS</div>
+        <h2>3人の歩き方と冬の装い</h2>
+        <div class="poses">
+          <figure>
+            <a href="assets/idle-v8.webp"
+              ><img
+                src="assets/idle-v8.webp"
+                alt="紅葉　／　待機"
+                loading="lazy"
+                width="650"
+                height="840"
+            /></a>
+            <figcaption>紅葉　／　待機</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/pace-v8.webp"
+              ><img
+                src="assets/pace-v8.webp"
+                alt="雪乃　／　歩行"
+                loading="lazy"
+                width="650"
+                height="840"
+            /></a>
+            <figcaption>雪乃　／　歩行</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/sprint-v8.webp"
+              ><img
+                src="assets/sprint-v8.webp"
+                alt="蓮　／　走行"
+                loading="lazy"
+                width="650"
+                height="840"
+            /></a>
+            <figcaption>蓮　／　走行</figcaption>
+          </figure>
+        </div>
+        <p>
+          車が近くを走ると、歩行者が車の方を向いて腕を引き、上体をそらします。まぶたや虹彩を作り直し、コートのひだやダウンの縫い目、帽子の縄編みも近くで見えるようになりました。立ち止まると、呼吸に合わせて肩や胸が動き、まばたきして周囲を見回します。歩き始めると、足を踏み出す距離に合わせてかかとからつま先へ重心が移ります。走るときは腰を落とし、腕を大きく振ります。
+        </p>
+        <div class="pair">
+          <figure>
+            <a href="assets/walk-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/walk-v8.webp"
+                alt="ダウンジャケット姿の紅葉と、歩道に浮かぶ青と紫の結晶"
+            /></a>
+            <figcaption>ゲームの操作画面　／　紅葉と光の結晶</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/showroom-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/showroom-v8.webp"
+                alt="専用車と紅葉、雪乃、蓮の3人を並べた展示台"
+            /></a>
+            <figcaption>Blender Cycles　／　V8の専用車と3人のモデル</figcaption>
+          </figure>
+        </div>
+        <p>
+          赤いダウンの紅葉、白いコートの雪乃、黒い革のジャケットの蓮を切り替えられます。徒歩では「星弾」と「光環」を使って6地区の結晶を解放します。<a
+            href="download.html"
+            >制作データとオフライン版を開く</a
+          >
+        </p>
+      </section>
+      <section>
+        <div class="cap">04　/　STREET VIEW</div>
+        <h2>歩道から見るイチョウ並木</h2>
+        <p>
+          動画の手前に見える青白のコーン、植え込みの白い電球、石畳に繰り返す四角い模様を手がかりに、歩道を作り直しました。撮影位置と画角に差があり、店頭や木の配置には推定が含まれます。<a
+            href="https://ebisubashi-magazine.com/ebisubashi-magazine/wp-content/uploads/2025/11/IMG_3583.jpg"
+            >街路樹の写真</a
+          >と<a
+            href="https://cities-nightview.org/wp-content/uploads/2018/11/IMG_6136.jpg"
+            >夜景写真</a
+          >を比べ、幹に巻く電飾と枝の間に垂れる光の密度を調整しました。
+        </p>
+        <div class="pair">
+          <figure>
+            <a href="assets/view4.webp"
+              ><img
+                loading="lazy"
+                src="assets/view4.webp"
+                alt="動画の歩道に見える四角い石張りとイルミネーション"
+            /></a>
+            <figcaption>提供映像　／　E7Vd0qT_2KU.webm の約185秒</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/midosuji-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/midosuji-v8.webp"
+                alt="ゲームの心斎橋出発地点から見た石張りと街路樹"
+            /></a>
+            <figcaption>ゲーム内写真　／　心斎橋の出発地点</figcaption>
+          </figure>
+        </div>
+        <p>
+          配色は<a href="https://hikari-kyoen.com/midosuji/"
+            >大阪・光の饗宴の公式案内</a
+          >を参照しました。北から順にキャンドル、シャンパンゴールド、ミックス、水都ブルーミックス、ホワイトと5色を使い、心斎橋では青と紫の光に白や桜色を混ぜています。
+        </p>
+      </section>
+      <section id="compare">
+        <div class="cap">05　/　RENDERING</div>
+        <h2>同じ街角の光と影</h2>
+        <p>
+          中央の線を左右に動かすと、左のV8と、右の画像を重ねて比較できます。右側は画角を合わせたBlenderの静止画と、ゲームの前版から選べます。
+        </p>
+        <label class="comparison"
+          >右側の画像<select id="alternative">
+            <option value="cycles8">Blender　／　Cycles</option>
+            <option value="midosuji-v7">前版　／　ゲーム V7</option>
+          </select></label
+        >
+        <div class="wipe" style="--ratio: 50%">
+          <img
+            src="assets/cycles8.webp"
+            loading="lazy"
+            alt="Cyclesで描いた歩道"
+          />
+          <img
+            src="assets/midosuji-v8.webp"
+            loading="lazy"
+            alt="ゲーム内で撮影した歩道"
+          />
+          <span aria-hidden="true">GAME V8</span
+          ><span aria-hidden="true">BLENDER</span>
+          <i aria-hidden="true"></i>
+          <input
+            type="range"
+            aria-label="ゲーム画像の表示割合"
+            min="0"
+            max="100"
+            value="50"
+          />
+        </div>
+        <p class="row">
+          <a href="assets/walk-v8.webp">実際の操作画面を開く ↗</a
+          ><a href="assets/cycles8.webp">Blenderの静止画を開く ↗</a>
+        </p>
+      </section>
+      <section>
+        <div class="cap">06　/　DETAILS</div>
+        <h2>近くで見えるもの</h2>
+        <div class="pair">
+          <figure>
+            <a href="assets/taxi-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/taxi-v8.webp"
+                alt="車窓を通して見えるタクシーの車内"
+            /></a>
+            <figcaption>タクシー　／　空車灯とシートカバー</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/lid-v8.webp"
+              ><img
+                loading="lazy"
+                src="assets/lid-v8.webp"
+                alt="大阪城と桜、波を立体化したマンホール蓋"
+            /></a>
+            <figcaption>マンホール蓋　／　大阪城と桜の模様</figcaption>
+          </figure>
+        </div>
+        <p>
+          距離と画質設定に応じてモデルを切り替えます。冒頭の4車種は、座席、ステップ、ドアの内張りや計器類を含む乗降時の数値です。表の数値は近くで描くモデル1個あたりの三角形数です。電球の発光点は別に描画しています。
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>モデル</th>
+              <th>三角形数</th>
+              <th>細部</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>クラウンパトカー</td>
+              <td>78,079</td>
+              <td>前面グリル、車体の文字、ルーフの赤色灯</td>
+            </tr>
+            <tr>
+              <td>高規格救急車</td>
+              <td>73,178</td>
+              <td>高い屋根、窓の縁、赤色灯、銀色の帯</td>
+            </tr>
+            <tr>
+              <td>ポンプ消防車</td>
+              <td>69,965</td>
+              <td>ホース、側面の器具、はしご、手すり</td>
+            </tr>
+            <tr>
+              <td>スポーツクーペ</td>
+              <td>70,464</td>
+              <td>
+                独立した4輪、ブレーキランプ、光沢塗装、接触位置に応じた変形
+              </td>
+            </tr>
+            <tr>
+              <td>操作人物</td>
+              <td>78,890 ～ 91,162</td>
+              <td>毛束、虹彩、ニットの編み目、首元の巻き方、コートのひだ</td>
+            </tr>
+            <tr>
+              <td>イチョウ</td>
+              <td>94,776 ～ 97,264</td>
+              <td>
+                樹皮、切れ込みのある葉、配線と固定具、発光点6,482～6,618個
+              </td>
+            </tr>
+            <tr>
+              <td>セダン・タクシー</td>
+              <td>50,146 ～ 52,266</td>
+              <td>車体の曲面、タイヤ、ホイール、座席のシルエット、灯火類</td>
+            </tr>
+            <tr>
+              <td>歩行者</td>
+              <td>60,624 ～ 69,842</td>
+              <td>冬服のしわ、マフラー、手荷物、歩くときの手足と影</td>
+            </tr>
+            <tr>
+              <td>植栽</td>
+              <td>10,518</td>
+              <td>枝葉、縁取り、支柱、白い電球51灯</td>
+            </tr>
+            <tr>
+              <td>街路灯</td>
+              <td>6,448</td>
+              <td>台座、継ぎ手、灯具と留め具</td>
+            </tr>
+            <tr>
+              <td>コーン</td>
+              <td>2,776</td>
+              <td>青白の帯、重り、丸みをつけた先端</td>
+            </tr>
+            <tr>
+              <td>光のアーチ</td>
+              <td>10,580</td>
+              <td>透かし模様、金属の骨組み、発光点852個</td>
+            </tr>
+            <tr>
+              <td>信号柱</td>
+              <td>6,611</td>
+              <td>歩行者信号に11列×15行のLED表示</td>
+            </tr>
+            <tr>
+              <td>交差点名標識</td>
+              <td>1,516</td>
+              <td>31組。金具と縁取りを含む</td>
+            </tr>
+            <tr>
+              <td>橋の防護柵</td>
+              <td>2,502</td>
+              <td>横桟、支柱の継ぎ目と留め具</td>
+            </tr>
+            <tr>
+              <td>マンホール蓋</td>
+              <td>1,410</td>
+              <td>大阪城、桜、波を組み合わせた模様</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          大丸心斎橋店本館、心斎橋PARCO、ホテル日航大阪、なんばマルイは、外観写真から窓の並びや壁の凹凸を作り分けました。路面の270面を500区画に分け、業種ごとにバッグや時計、書籍などを並べました。店内や一部の外壁は創作です。地図の位置や建物の高さには推定値が含まれます。
+        </p>
+      </section>
+      <section>
+        <div class="cap">07　/　MAP DATA</div>
+        <h2>地図と実景の差</h2>
+        <p>
+          御堂筋の中心線は約4,187mです。大阪市の<a
+            href="https://www.geospatial.jp/ckan/dataset/plateau-27100-osaka-shi-2025"
+            >3D都市モデル（Project PLATEAU）2025年度</a
+          >を加工して、地図全体で1,607棟の建物高さを補いました。このうち、ゲームの描画候補は939棟です。
+        </p>
+        <p>
+          道路線形201点の座標を1mm単位で保存したとき、丸めによる平面上のずれは最大0.630mmでした。現地の測量基準点との照合はできていません。描画候補3,000棟のうち、歩道との間隔を確保するために位置をずらしていた46棟を再確認しました。3棟は元の座標に戻り、36棟は移動量が減りました。位置補正を残した43棟も含め、東西の歩道を10cm刻みで調べた81,762点で建物や街路設備による通行の妨げはありませんでした。道路幅、街路樹、電飾の個数や配置は、動画と写真をもとに近似しています。
+        </p>
+        <p>
+          位置を変更した39棟のうちPLATEAUと比較できた21棟では、地図上で建物の輪郭が重なる比率の平均が42.4％から53.1％になりました。現地測量との誤差は分かりません。詳しい照合表は<a
+            href="download.html"
+            >制作データ</a
+          >に収録しています。
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span
+        >地図 ©
+        <a href="https://www.openstreetmap.org/copyright"
+          >OpenStreetMap contributors</a
+        >　／　路面・樹皮 <a href="https://polyhaven.com/">Poly Haven</a></span
+      ><a href="./">御堂筋を歩く　→</a>
+    </footer>
+    <script>
+      document.querySelector(".wipe input").oninput = (e) =>
+        e.target.parentNode.style.setProperty("--ratio", e.target.value + "%");
+      document.getElementById("alternative").onchange = (event) => {
+        const img = document.querySelector(".wipe img");
+        const isGame = event.target.value === "midosuji-v7";
+        img.src = "assets/" + event.target.value + ".webp";
+        img.alt = isGame ? "V7の心斎橋の歩道" : "Cyclesで描いた歩道";
+        document.querySelector(".wipe span + span").textContent = isGame
+          ? "GAME V7"
+          : "BLENDER";
+      };
+      const entries = [
+        [
+          "midosuji-v8",
+          "最高画質で撮影したゲーム内写真です。心斎橋の出発地点から南を向いています。",
+        ],
+        [
+          "cycles8",
+          "V8の心斎橋をBlenderのCyclesで描きました。照明と材質は静止画用に調整しています。",
+        ],
+        [
+          "midosuji-v7",
+          "V7の心斎橋です。幹を覆う樹皮の縦溝、青い帯の反射板、ホテルの玄関や歩道際の側溝を見比べてください。",
+        ],
+        [
+          "view4",
+          "提供映像の約185秒の場面です。光の色や植え込み、歩道の模様を参考にしました。",
+        ],
+      ];
+      const buttons = [...document.querySelectorAll("button")];
+      buttons.forEach((button, i) =>
+        button.addEventListener("click", () => {
+          buttons.forEach((el, j) =>
+            el.setAttribute("aria-pressed", String(j === i)),
+          );
+          const [file, caption] = entries[i];
+          const sel = "#stage ",
+            src = "assets/" + file + ".webp";
+          document.querySelector(sel + "img").src = src;
+          document.querySelector(sel + "img").alt = caption;
+          document.querySelectorAll(sel + "a").forEach((el) => (el.href = src));
+          document.querySelector(sel + "span").textContent = caption;
+        }),
+      );
+    </script>
+  </body>
+</html>

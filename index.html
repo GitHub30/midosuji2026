@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>御堂筋イルミネーション 2026 ｜ 大阪ナイトドライブ</title>
+    <meta
+      name="description"
+      content="大阪の梅田からなんばまで、約4kmの御堂筋を消防車・救急車・クラウンパトカーや徒歩で自由に散策。イルミネーションに彩られた6つのエリアを巡り、自分だけの夜景を撮影する3Dゲームです。"
+    />
+    <meta name="theme-color" content="#090e1d" />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff"
+      href="assets/mincho.woff"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css?v=8" />
+    <script type="module" src="app.js?v=8"></script>
+  </head>
+  <body>
+    <main id="home">
+      <picture
+        ><source
+          id="portrait"
+          media="(max-aspect-ratio:3/4)"
+          srcset="assets/portrait.webp" />
+        <img
+          id="scene"
+          src="assets/shinsaibashi.webp"
+          width="1672"
+          height="941"
+          fetchpriority="high"
+          alt="青と桜色の光をまとった御堂筋のイチョウ並木"
+      /></picture>
+      <div class="shade"></div>
+      <div id="stars" aria-hidden="true"></div>
+      <header>
+        <div class="identity">
+          <img src="assets/mark.svg" width="43" height="43" alt="" />OSAKA
+          <b></b> 2026
+        </div>
+        <nav aria-label="環境設定">
+          <button
+            class="round"
+            data-do="sound"
+            data-i="mute"
+            aria-label="サウンドをオン"
+          ></button>
+          <button
+            class="round"
+            data-do="full"
+            data-i="expand"
+            aria-label="全画面表示"
+          ></button>
+          <button
+            class="round"
+            data-do="settings"
+            data-i="gear"
+            aria-label="設定"
+          ></button>
+        </nav>
+      </header>
+      <section class="menu" aria-label="タイトルメニュー">
+        <div class="title">
+          <h1>
+            <span
+              >御堂筋<i class="flare"></i><i class="flare"></i
+              ><i class="flare"></i></span
+            ><strong>イルミネーション</strong>
+          </h1>
+          <div class="roman" lang="en">MIDOSUJI ILLUMINATION</div>
+        </div>
+        <div class="actions">
+          <button class="primary" data-do="start" data-i="foot">
+            散策をはじめる<span class="chev"></span>
+          </button>
+          <button class="outline" data-do="garage" data-i="car">
+            車両を選んで運転<span class="chev"></span>
+          </button>
+          <button id="nightJobs" class="outline" data-do="jobs" data-i="jobs">
+            夜のミッション<span class="chev"></span>
+          </button>
+        </div>
+      </section>
+      <footer>
+        <div class="links">
+          <button data-do="help" data-i="pad">操作方法</button><b></b>
+          <button data-do="album" data-i="photo">アルバム</button>
+        </div>
+        <div class="selector">
+          <button
+            class="district"
+            title="エリアマップ"
+            aria-label="心斎橋 SHINSAIBASHI エリアマップ"
+            data-do="map"
+            aria-live="polite"
+          >
+            <span data-i="pin" id="district">心斎橋</span
+            ><small id="latin">SHINSAIBASHI</small>
+          </button>
+          <div class="arrows">
+            <button
+              class="round"
+              data-do="prev"
+              aria-label="前のエリア"
+              data-i="left"
+            ></button
+            ><button
+              class="round"
+              data-do="next"
+              aria-label="次のエリア"
+              data-i="right"
+            ></button>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <section id="game" hidden aria-label="3D散策とドライブ">
+      <canvas
+        id="world"
+        tabindex="0"
+        aria-label="御堂筋の夜景。ドラッグで視点移動、WASDで移動、Eで乗車・降車、Spaceで魔法かブレーキ、Hで操作方法。"
+      ></canvas>
+      <div id="hud">
+        <div class="gTop">
+          <button
+            data-do="home"
+            class="round"
+            data-i="home"
+            aria-label="タイトルに戻る"
+          ></button>
+          <div class="gArea">
+            <span id="area"></span><small id="gName"></small>
+          </div>
+          <nav aria-label="散策メニュー">
+            <button
+              class="round"
+              data-do="album"
+              aria-label="アルバム"
+              data-i="photo"
+            ></button>
+            <button
+              class="round"
+              data-do="sound"
+              aria-label="サウンドをオン"
+              data-i="mute"
+            ></button>
+            <button
+              class="round"
+              data-do="settings"
+              aria-label="設定"
+              data-i="gear"
+            ></button>
+          </nav>
+        </div>
+        <button id="goal" data-do="map">
+          <span data-i="spark" id="tally"></span><span id="mission"></span>
+        </button>
+        <button
+          hidden
+          id="dispatchHUD"
+          data-do="jobs"
+          aria-label="ミッションの進行と中断"
+        >
+          <span id="objective"></span><b id="remain"></b
+          ><i id="taskProgress"></i>
+        </button>
+        <div id="stick"><div></div></div>
+        <div class="miniBox">
+          <button id="minimap" data-do="map" aria-label="エリアマップ">
+            <canvas id="mini" width="340" height="340"></canvas>
+          </button>
+          <a
+            class="copy"
+            target="_blank"
+            rel="noopener"
+            href="https://www.openstreetmap.org/copyright"
+            >© OpenStreetMap</a
+          >
+        </div>
+        <div id="walk">
+          <button id="ride" data-do="ride" data-i="car" title="乗車・降車 (E)">
+            乗車
+          </button>
+          <button
+            id="who"
+            data-do="who"
+            data-i="person"
+            title="キャラクター変更 (V)"
+          >
+            紅葉
+          </button>
+          <button data-i="foot" data-do="auto">自動歩行</button
+          ><button
+            data-do="repair"
+            title="車両を復旧 (T)"
+            data-i="retry"
+            hidden
+          >
+            復旧
+          </button>
+          <button
+            id="garage"
+            data-do="garage"
+            data-i="car"
+            title="車両を選択 (G)"
+            aria-label="車両を選択"
+            hidden
+          >
+            車両
+          </button>
+          <button
+            id="beaconSwitch"
+            data-i="warning"
+            data-do="light"
+            title="赤色灯 (L)"
+            aria-label="赤色灯"
+            aria-pressed="true"
+            hidden
+          ></button>
+          <button
+            data-do="pov"
+            aria-label="一人称と三人称の切り替え"
+            title="視点切り替え (F)"
+            data-i="eye"
+          ></button
+          ><button data-do="help" aria-label="操作方法" data-i="pad"></button>
+        </div>
+        <button
+          id="shutter"
+          aria-label="フォトモード"
+          data-do="camera"
+          data-i="camera"
+        ></button>
+        <div id="loadout">
+          <button id="spell" title="武器切り替え (Q)" data-do="swap"></button>
+          <button
+            id="cast"
+            data-do="cast"
+            aria-label="光の結晶に魔法を使う"
+            title="魔法を使う (Space)"
+            data-i="gem"
+          ></button>
+          <button
+            id="brake"
+            aria-label="ブレーキ"
+            title="ブレーキ (Space)"
+            data-i="brake"
+            hidden
+          ></button>
+        </div>
+        <div id="meter" hidden>
+          <div id="vehicleName"></div>
+          <div id="crossing"></div>
+          <div class="speedline">
+            <b id="gear">D</b><output id="velocity">0</output> km/h
+          </div>
+          <div id="dmg"><span id="damage"></span></div>
+          <div id="dlabel"></div>
+        </div>
+        <button id="wreck" data-do="repair" hidden data-i="retry">
+          車両を復旧
+        </button>
+        <div id="beacon" hidden><span></span><i></i></div>
+      </div>
+      <div id="boarding" hidden>
+        <div class="boardCaption" role="status">
+          <span id="boardLabel"></span><strong id="boardTitle"></strong>
+        </div>
+        <button data-do="skip" id="boardSkip" aria-label="乗降をスキップ">
+          スキップ<svg
+            width="15"
+            height="15"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M2 2.6 11 8l-9 5.4V2.6Zm10 .1h1.7v10.6H12z" />
+          </svg>
+        </button>
+        <div class="boardTrack"><i id="boardLine"></i></div>
+      </div>
+      <div id="lens" hidden>
+        <div class="grid"></div>
+        <button
+          class="round"
+          data-i="x"
+          aria-label="散策に戻る"
+          data-do="camera"
+        ></button>
+        <div class="lensBar">
+          <button
+            class="round"
+            data-i="minus"
+            aria-label="縮小"
+            data-do="out"
+          ></button
+          ><output id="zoom">1.0×</output
+          ><button
+            class="round"
+            aria-label="拡大"
+            data-do="in"
+            data-i="plus"
+          ></button>
+        </div>
+        <button id="shoot" data-do="shoot" aria-label="撮影"></button
+        ><span id="lensHint"></span>
+      </div>
+      <div id="flash"></div>
+    </section>
+    <div id="loading" hidden>
+      <img src="assets/mark.svg" alt="" width="60" height="60" /><span
+        >夜の御堂筋へ</span
+      >
+    </div>
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <div class="panelHead">
+        <div>
+          <small id="panelSub"></small>
+          <h2 id="panelTitle"></h2>
+        </div>
+        <button
+          class="round"
+          data-do="close"
+          data-i="x"
+          aria-label="閉じる"
+        ></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>
