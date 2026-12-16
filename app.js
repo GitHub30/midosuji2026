@@ -104,9 +104,11 @@ const prefs = {
   // True until the player picks a quality: slow devices may then step down.
   adapt: config.quality ? config.adapt === true : true,
   lower: () => {
-    prefs.quality = prefs.quality === "ultra" ? "high" : "auto";
+    const from = prefs.quality;
+    prefs.quality = from === "ultra" ? "high" : "auto";
     save("prefs", prefs);
     engine?.refresh();
+    report("quality-lowered", { from, to: prefs.quality });
   },
   sensitivity: Number.isFinite(config.sensitivity)
     ? Math.max(0.3, Math.min(2, config.sensitivity))
@@ -406,6 +408,7 @@ async function start(i, car = false, boarding = false, task = -1) {
     chime(740);
   } catch (e) {
     console.error(e);
+    report("start-failed", { message: String(e?.message ?? e), stack: String(e?.stack ?? "").slice(0, 1500) });
     playing = false;
     $("game").hidden = true;
     $("home").hidden = false;
@@ -1438,3 +1441,117 @@ function drawMap(canvas, d, areas, idx, pos) {
     c.stroke();
   }
 }
+
+// Error reports go to a small collector so crashes on real devices can be
+// diagnosed. They carry device and renderer details, never personal data.
+let reports = 0,
+  frames = 0,
+  fps = 0;
+const began = Date.now();
+function gpuInfo() {
+  try {
+    const g = document.createElement("canvas").getContext("webgl2");
+    if (!g) return { webgl2: false };
+    const e = g.getExtension("WEBGL_debug_renderer_info");
+    const out = {
+      webgl2: true,
+      renderer: e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : "",
+      maxTexture: g.getParameter(g.MAX_TEXTURE_SIZE),
+      float: !!g.getExtension("EXT_color_buffer_float"),
+      halfFloat: !!g.getExtension("EXT_color_buffer_half_float"),
+    };
+    g.getExtension("WEBGL_lose_context")?.loseContext();
+    return out;
+  } catch (e) {
+    return { webgl2: "error " + e };
+  }
+}
+function report(kind, detail = {}, gpu = true) {
+  if (reports++ >= 8 || !/github\.io$|^localhost$/.test(location.hostname)) return;
+  try {
+    const body = JSON.stringify({
+      kind,
+      ...detail,
+      quality: prefs.quality,
+      adapt: prefs.adapt,
+      playing,
+      driving,
+      area: index,
+      fps,
+      seconds: Math.round((Date.now() - began) / 1000),
+      view: [innerWidth, innerHeight, devicePixelRatio],
+      screen: [screen.width, screen.height],
+      fullscreen: !!document.fullscreenElement,
+      memory: navigator.deviceMemory,
+      cores: navigator.hardwareConcurrency,
+      heap: performance.memory
+        ? Math.round(performance.memory.usedJSHeapSize / 1048576)
+        : undefined,
+      online: navigator.onLine,
+      ua: navigator.userAgent,
+      gpu: gpu ? gpuInfo() : undefined,
+    });
+    fetch("https://midosuji-errors.6j.workers.dev/e", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+addEventListener("error", (e) =>
+  report("error", {
+    message: String(e.message),
+    source: String(e.filename).split("/").pop() + ":" + e.lineno + ":" + e.colno,
+    stack: String(e.error?.stack ?? "").slice(0, 1500),
+  }),
+);
+addEventListener("unhandledrejection", (e) =>
+  report("rejection", {
+    message: String(e.reason?.message ?? e.reason),
+    stack: String(e.reason?.stack ?? "").slice(0, 1500),
+  }),
+);
+$("world").addEventListener("webglcontextlost", () => {
+  // Creating a probe context here could itself fail, so skip the GPU probe.
+  report("context-lost", {}, false);
+  if (prefs.adapt && /high|ultra/.test(prefs.quality)) {
+    prefs.quality = prefs.quality === "ultra" ? "high" : "auto";
+    save("prefs", prefs);
+  }
+});
+// A session that was playing and never reached a clean exit most likely had
+// its tab killed. Report it on the next visit and step the quality down.
+const last = saved("run", null);
+if (last && last.state === "playing") {
+  const before = prefs.quality;
+  if (prefs.adapt && /high|ultra/.test(before)) {
+    prefs.quality = before === "ultra" ? "high" : "auto";
+    save("prefs", prefs);
+    setTimeout(() => toast("前回は異常終了したため、画質を1段階下げました"), 1200);
+  }
+  report("abnormal-end", { last, before });
+}
+save("run", null);
+(function beat() {
+  frames++;
+  requestAnimationFrame(beat);
+})();
+setInterval(() => {
+  fps = Math.round(frames / 3);
+  frames = 0;
+  if (playing && !document.hidden)
+    save("run", {
+      state: "playing",
+      at: Date.now(),
+      seconds: Math.round((Date.now() - began) / 1000),
+      quality: prefs.quality,
+      area: index,
+      driving,
+      fps,
+      view: [innerWidth, innerHeight, devicePixelRatio],
+    });
+}, 3000);
+const rest = () => save("run", null);
+addEventListener("pagehide", rest);
+document.addEventListener("visibilitychange", () => document.hidden && rest());
