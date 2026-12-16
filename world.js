@@ -289,6 +289,8 @@ export async function create(
   }
   function pause(on) {
     halt = on;
+    // Menus need the cursor back.
+    if (on && document.pointerLockElement === canvas) document.exitPointerLock();
     reset();
     cancelAnimationFrame(raf);
     if (!on) {
@@ -328,18 +330,25 @@ export async function create(
     lx = e.clientX;
     ly = e.clientY;
     canvas.setPointerCapture(look);
+    // Mouse: a click locks the pointer so moving it looks around; Esc frees it.
+    if (e.pointerType === "mouse" && document.pointerLockElement !== canvas)
+      try {
+        canvas.requestPointerLock()?.catch?.(() => {});
+      } catch {}
     canvas.focus({ preventScroll: true });
   };
   canvas.onpointermove = (e) => {
-    if (e.pointerId !== look || halt) return;
+    const locked = document.pointerLockElement === canvas;
+    if ((!locked && e.pointerId !== look) || halt) return;
     const f =
       (2.65 * prefs.sensitivity) /
       Math.max(480, Math.min(innerWidth, innerHeight)) /
       zoom;
     freeLook = 0.95;
-    yaw -= (e.clientX - lx) * f;
+    yaw -= (locked ? e.movementX : e.clientX - lx) * f;
     pitch = clamp(
-      pitch - (e.clientY - ly) * f * (prefs.invert ? -1 : 1),
+      pitch -
+        (locked ? e.movementY : e.clientY - ly) * f * (prefs.invert ? -1 : 1),
       -1.23,
       first || (cam && !driving) ? 1.4 : driving ? 0.23 : 0.32,
     );
@@ -762,7 +771,10 @@ export async function create(
     }
   }
   let ticks = 0,
-    total = 0;
+    total = 0,
+    slow = 0,
+    span = 0,
+    count = 0;
   function frame(now) {
     if (halt) return;
     const dt = prev ? (now - prev) / 1000 : 0;
@@ -770,6 +782,18 @@ export async function create(
     if (dt > 0) {
       ticks++;
       total += Math.min(dt, 0.35);
+    }
+    // Default quality is the highest; step down after ~4s below about 22fps.
+    if (dt > 0 && prefs.adapt && /high|ultra/.test(prefs.quality)) {
+      span += Math.min(dt, 0.35);
+      if (++count && span >= 2) {
+        slow = span / count > 0.045 ? slow + 1 : 0;
+        span = count = 0;
+        if (slow >= 2) {
+          slow = 0;
+          prefs.lower();
+        }
+      }
     }
     if (ticks >= 45) {
       if (prefs.quality === "auto") {

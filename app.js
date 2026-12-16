@@ -100,7 +100,14 @@ const config = saved("prefs", {});
 const prefs = {
   quality: ["auto", "low", "high", "ultra"].includes(config.quality)
     ? config.quality
-    : "auto",
+    : "ultra",
+  // True until the player picks a quality: slow devices may then step down.
+  adapt: config.quality ? config.adapt === true : true,
+  lower: () => {
+    prefs.quality = prefs.quality === "ultra" ? "high" : "auto";
+    save("prefs", prefs);
+    engine?.refresh();
+  },
   sensitivity: Number.isFinite(config.sensitivity)
     ? Math.max(0.3, Math.min(2, config.sensitivity))
     : 1,
@@ -1115,6 +1122,7 @@ async function sound() {
     await ac.resume();
     if (!muted) motor(null);
     muted = !muted;
+    save("sound", !muted);
     master.gain.setTargetAtTime(muted ? 0 : 0.83, ac.currentTime, 0.06);
     playStation();
     all("[data-do=sound]").forEach((b) => {
@@ -1124,6 +1132,18 @@ async function sound() {
   } catch {
     toast("この端末では音声を再生できません");
   }
+}
+// Sound is on by default. Browsers only start audio from a user gesture, so
+// the first click or key press turns it on unless the player switched it off.
+if (saved("sound", true)) {
+  const wake = (e) => {
+    if (/^(Shift|Control|Alt|Meta)$/.test(e.key)) return;
+    removeEventListener("click", wake, true);
+    removeEventListener("keydown", wake, true);
+    if (muted && !e.target.closest?.("[data-do=sound]")) sound();
+  };
+  addEventListener("click", wake, true);
+  addEventListener("keydown", wake, true);
 }
 document.addEventListener("visibilitychange", () => {
   if (ac && !muted) document.hidden ? ac.suspend() : ac.resume();
@@ -1139,6 +1159,26 @@ function syncFull() {
   });
 }
 document.addEventListener("fullscreenchange", syncFull);
+// Phones: the first tap enters fullscreen and locks landscape. Browsers only
+// allow both from a user gesture, and iPhone Safari offers neither.
+if (matchMedia("(pointer:coarse) and (hover:none)").matches) {
+  const request = full.requestFullscreen || full.webkitRequestFullscreen;
+  addEventListener(
+    "click",
+    async () => {
+      try {
+        if (!request) throw 0;
+        if (!(document.fullscreenElement || document.webkitFullscreenElement))
+          await request.call(full, { navigationUI: "hide" });
+        await screen.orientation.lock("landscape");
+      } catch {
+        if (innerHeight > innerWidth)
+          toast("端末を横向きにすると広い画面で遊べます");
+      }
+    },
+    { once: true, capture: true },
+  );
+}
 document.addEventListener("webkitfullscreenchange", syncFull);
 function openDialog(k, title, sub, html) {
   mode = k;
@@ -1285,6 +1325,7 @@ box.addEventListener("input", (e) => {
   if (!Object.hasOwn(prefs, t.id)) return;
   prefs[t.id] =
     t.type === "checkbox" ? t.checked : t.id === "quality" ? t.value : +t.value;
+  if (t.id === "quality") prefs.adapt = false;
   save("prefs", prefs);
   engine?.refresh();
 });
